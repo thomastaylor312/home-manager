@@ -536,20 +536,32 @@ rex.action{
 
 rex.bind("shift+cmd+f", "fork_session")
 
--- Event handlers don't run in init.lua, so tab naming lives in a script
--- (tab_names.lua) that runs beside the server. The file loads again on every
--- reload and `rex config check`, so stop any copy already running, which also
--- picks up changes to the script on reload. Launching it from here rather
--- than launchd means it uses the rex that ships with whichever server
--- version is running. Its output goes to a file: once this load finishes
--- nothing reads the pipe it would otherwise get, and the first line it
--- prints kills it with SIGPIPE.
-local tab_names = config_dir .. "/tab_names.lua"
+-- Neither btop nor yazi reports how to resume it, so have Rex spot them
+-- running and start them again when it restores a session; otherwise the
+-- btop/yazi tab comes back as two idle shells. Only a bare `btop` or `yazi`
+-- matches, which is how system_tab.lua starts them.
+rex.set("resume.trust.btop", { command = { "btop" }, detect = true })
+rex.set("resume.trust.yazi", { command = { "yazi" }, detect = true })
+
+-- Event handlers don't run in init.lua, so tab naming (tab_names.lua) and the
+-- btop/yazi tab in the primary session (system_tab.lua) live in scripts that
+-- run beside the server. The file loads again on every reload and
+-- `rex config check`, so stop any copy already running, which also picks up
+-- changes to the script on reload. Launching them from here rather than
+-- launchd means they use the rex that ships with whichever server version is
+-- running. Their output goes to a file: once this load finishes nothing reads
+-- the pipe they would otherwise get, and the first line one prints kills it
+-- with SIGPIPE.
 local rex_bin = server_bin()
-if rex_bin ~= nil then
-  rex.exec({ "pkill", "-f", tab_names })
+local function run_beside(name)
+  local script = config_dir .. "/" .. name .. ".lua"
+  rex.exec({ "pkill", "-f", script })
   rex.exec.start({
-    "sh", "-c", 'exec "$0" do "$1" --all >"${TMPDIR:-/tmp}/rex-tab-names.log" 2>&1',
-    rex_bin, tab_names,
+    "sh", "-c", 'exec "$0" do "$1" --all >"${TMPDIR:-/tmp}/rex-$2.log" 2>&1',
+    rex_bin, script, name,
   }, { detach = true })
+end
+if rex_bin ~= nil then
+  run_beside("tab_names")
+  run_beside("system_tab")
 end
