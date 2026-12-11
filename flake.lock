@@ -350,6 +350,7 @@
         "obsidian-skills": "obsidian-skills",
         "omp": "omp",
         "playwright-cli-src": "playwright-cli-src",
+        "skylark": "skylark",
         "terminal-browser-darwin-arm64": "terminal-browser-darwin-arm64",
         "terminal-browser-linux-x64": "terminal-browser-linux-x64"
       }
@@ -393,6 +394,23 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "skylark": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796937825,
+        "narHash": "sha256-DYeI3KrEUzL132h0QU/JOoQcLbMCPVGkrnU95RL3Vg4=",
+        "owner": "BnJam",
+        "repo": "skylark",
+        "rev": "c4dd761e6f0f07647e0655b21fdfb4ac6ad7d3dd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "BnJam",
+        "ref": "v0.2.0",
+        "repo": "skylark",
         "type": "github"
       }
     },

@@ -28,6 +28,10 @@
       url = "github:thomastaylor312/age-plugin-1pass/v0.1.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    skylark = {
+      url = "github:BnJam/skylark/v0.2.0";
+      flake = false;
+    };
     playwright-cli-src = {
       url = "github:microsoft/playwright-cli/v0.1.8";
       flake = false;

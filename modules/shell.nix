@@ -29,6 +29,9 @@ in
       vi = "hx";
       jjba = "jj bookmark advance";
       jjbs = "jj bookmark set";
+      # Claude Code turns off feature flags under DO_NOT_TRACK, which makes --channels report
+      # "Channels are not currently available". Unset it for this one invocation only.
+      claude-channels = "env -u DO_NOT_TRACK claude";
     };
 
     oh-my-zsh = {

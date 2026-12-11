@@ -565,3 +565,15 @@ if rex_bin ~= nil then
   run_beside("tab_names")
   run_beside("system_tab")
 end
+
+-- Settings for the work profile, which profiles/work.nix installs beside this
+-- file. Other machines don't have it. It gets run_beside, or nil when the
+-- server's executable can't be found.
+local work_lua = config_dir .. "/work.lua"
+local work_file = io.open(work_lua)
+if work_file ~= nil then
+  work_file:close()
+  local chunk, err = loadfile(work_lua)
+  if chunk == nil then error(err, 0) end
+  chunk(rex_bin ~= nil and run_beside or nil)
+end

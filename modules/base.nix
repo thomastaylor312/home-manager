@@ -35,6 +35,8 @@
       age
       inputs.age-plugin-1pass.packages.${stdenv.hostPlatform.system}.default
       bat
+      # Runtime for Claude Code channel plugins (Discord, Telegram, etc.)
+      bun
       cachix
       cloc
       cue

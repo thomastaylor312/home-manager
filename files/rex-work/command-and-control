@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Starts the Discord command-and-control Claude session in ~/Documents/code: a
+# fresh conversation with the gh-monitor and Discord channels loaded that runs
+# the /command-and-control skill first. Rex resumes this script after a
+# restart (see work.lua), so every restart starts a fresh conversation.
+set -u
+
+cd "$HOME/Documents/code" || exit
+
+# --dangerously-load-development-channels stops at a warning that waits for
+# Enter, which nobody is around to press after a restart. Watch this pane and
+# accept it once it shows up. Only the bottom of the screen is checked, so an
+# older copy in the scrollback can't match.
+accept_dev_channels() {
+  for _ in $(seq 120); do
+    sleep 1
+    if rex capture -b "$REX_BLOCK" --trim 2>/dev/null | tail -n 20 |
+      grep -q "I am using this for local development"; then
+      rex send-key -b "$REX_BLOCK" enter
+      return
+    fi
+  done
+}
+
+watcher=
+if [ -n "${REX_BLOCK:-}" ] && command -v rex >/dev/null; then
+  accept_dev_channels &
+  watcher=$!
+fi
+
+# Claude Code turns off feature flags under DO_NOT_TRACK, which breaks
+# --channels. Both channel flags take a list of values, so the prompt has to
+# come before them.
+env -u DO_NOT_TRACK claude /command-and-control \
+  --dangerously-load-development-channels server:gh-monitor \
+  --channels plugin:discord@claude-plugins-official
+status=$?
+
+if [ -n "$watcher" ]; then kill "$watcher" 2>/dev/null; fi
+exit "$status"
