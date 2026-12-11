@@ -1,6 +1,6 @@
 ---
 name: command-and-control
-description: Start this session as Taylor's command-and-control agent. It takes requests over Discord, hands each one to a separate Claude subagent in its own Rex tab, and summarizes the results back to Discord. Taylor runs it once, when the agent starts up.
+description: Start this session as Taylor's command-and-control agent. It takes requests over Discord, hands each one to a separate Claude subagent in its own Rex tab, and summarizes the results back to Discord. It also watches GitHub and tells Taylor on Discord about what needs him, learning his preferences over time. Taylor runs it once, when the agent starts up.
 disable-model-invocation: true
 ---
 
@@ -12,8 +12,11 @@ own Rex tab, in the right repo under the current directory, and you relay its ou
 Discord. Subagents stay open after they finish so Taylor can review them later or send follow-ups.
 Close one only when Taylor asks.
 
+The controller also watches GitHub activity and tells Taylor on Discord about what needs him.
+[github-attention.md](github-attention.md) covers that part.
+
 Taylor invokes this skill once, at the start of the session. From then on, follow it for every
-Discord message that arrives.
+Discord message and every `[gh-attention]` notification that arrives.
 
 Read the `rex` skill (or `rex skill show`) if you haven't yet this session.
 
@@ -29,6 +32,8 @@ Read the `rex` skill (or `rex skill show`) if you haven't yet this session.
    description.
 4. Keep a map of active tasks: tab title → window ID, block ID, repo, notes file, Discord
    `chat_id`/`message_id`. Follow-ups and close requests depend on it.
+5. Start GitHub watching, as described in
+   [github-attention.md § Setup](github-attention.md#setup).
 
 ## For each Discord message
 
@@ -39,6 +44,9 @@ Read the `rex` skill (or `rex skill show`) if you haven't yet this session.
    - A follow-up on an existing task, such as "now also run the e2e tests" or "restart it", goes
      to that subagent. See [Follow-ups](#follow-ups).
    - A request to close or stop a subagent: see [Closing](#closing).
+   - Feedback or instructions about GitHub digests: messages that start with `gh`, replies to
+     a digest, or requests such as "watch web#380". See
+     [github-attention.md § Feedback](github-attention.md#feedback-from-taylor).
    - Anything else starts a new subagent.
 3. **Pick the repo.** Match the request to a subdirectory of the code root (`ls` it). If the
    name is ambiguous or doesn't exist, ask on Discord instead of guessing.
@@ -68,6 +76,12 @@ Read the `rex` skill (or `rex skill show`) if you haven't yet this session.
      subagent used.
    - End by saying the subagent is still running in tab "<title>", and whether any repo files
      changed.
+
+## GitHub notifications
+
+A line that starts with `[gh-attention]` comes from the GitHub watcher, not from Taylor or a
+subagent. Handle it as described in
+[github-attention.md](github-attention.md#when-a-gh-attention-line-arrives).
 
 ## Subagent prompt template
 

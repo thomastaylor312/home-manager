@@ -69,6 +69,17 @@ descriptions, and docs. Describe the change and its motivation on its own terms.
 history later has the plan or the thread, so "Phase 3 of the plan", "addresses your feedback", and
 "as requested" carry no information.
 
+## Tests
+
+Before writing a test, ask what real mistake it would catch and how likely that mistake is.
+
+- Don't write tests that only pin configuration: a test that repeats a template's YAML, a
+  constant, or a list of options back at it passes even when the value is wrong. Pin only where a
+  mistake would be very bad (a security boundary, data loss), and say why in the test.
+- Don't write tautologies (a test that restates a one-line condition) or tests of library or
+  existing shared code reached through new code.
+- If the setup is much larger than the code under test, propose the test before writing it.
+
 ## Hard Rules
 
 **NEVER**:
