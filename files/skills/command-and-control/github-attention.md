@@ -28,8 +28,8 @@ Each event gets one tier:
 | --- | --- | --- |
 | self | Taylor did it | Logged to `$STATE/engagement.ndjson` as a sign of interest |
 | drop | Bots, pushes, label changes, CI starting, muted things | Counted only |
-| direct | Taylor authored it, is assigned or a requested reviewer, was @-mentioned, or is watching it | Flushed about 3 minutes after the first one |
-| candidate | Other org activity | Flushed at 25 items, or after 2 hours with at least 5 |
+| direct | Taylor authored it, is assigned or a requested reviewer, was @-mentioned, or is watching it | Flushed about 3 minutes after the first one, but no sooner than an hour after the last flush |
+| candidate | Other org activity | Flushed at 25 items, or after 2 hours with at least 5, but no sooner than an hour after the last flush |
 
 A flush writes `$STATE/batches/<timestamp>.md`. Events are grouped per item, and bulk actions
 (one person closing a dozen issues) collapse to one line. The script then types one line into
@@ -168,7 +168,7 @@ something.
    The script reloads `rules.json` on the next event, so you don't need to restart it. Keep
    the file valid JSON.
 4. Instructions such as "send less", "only direct stuff this weekend" or "batch every 4 hours"
-   are about the script's flags (`--max-age`, `--max-items`, `--min-items`). Restart it in its
+   are about the script's flags (`--min-interval`, `--max-age`, `--max-items`, `--min-items`). Restart it in its
    pane with the new flags: Ctrl-C, then send the new command line. Note the change in
    `prefs.md`.
 

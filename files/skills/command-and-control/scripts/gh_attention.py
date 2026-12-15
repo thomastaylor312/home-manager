@@ -657,6 +657,12 @@ class Attention:
         return None
 
     def due(self) -> str | None:
+        # Every flush interrupts the controller and can turn into a Discord message, so space
+        # them out. Direct items wait too: an hour's delay is fine for the user, a stream of
+        # pings is not.
+        last = self.meta.get("last_flush")
+        if last and now() - parse_iso(last) < timedelta(minutes=self.args.min_interval):
+            return None
         direct = [r for r in self.pending if r["tier"] == "direct"]
         if direct and self.age(direct) >= self.args.direct_delay:
             return "direct"
@@ -970,6 +976,7 @@ def main() -> None:
         p.add_argument("--org", action="append", help="org to watch (default: gh-monitor's orgs)")
         p.add_argument("--poll", type=int, default=120, help="org feed poll seconds (GitHub may ask for more)")
         p.add_argument("--direct-delay", type=float, default=3, help="minutes to collect direct events before a flush")
+        p.add_argument("--min-interval", type=float, default=60, help="minimum minutes between flushes, direct ones included")
         p.add_argument("--max-items", type=int, default=25, help="flush when this many candidate items are pending")
         p.add_argument("--max-age", type=float, default=120, help="minutes before pending candidates are flushed")
         p.add_argument("--min-items", type=int, default=5, help="candidate items needed for an age flush (4x max-age flushes any)")
