@@ -282,6 +282,12 @@ class Attention:
             return
         self.meta["dropped_since_flush"] = dict(self.dropped)
         self.meta["events_since_flush"] = self.events_since_flush
+        # `gh_attention.py reflected` writes last_reflection to meta.json from another process
+        # while this one runs. Take its value from disk so the stale copy in memory doesn't
+        # overwrite it.
+        on_disk = read_json(HOME / "meta.json", {}).get("last_reflection")
+        if on_disk:
+            self.meta["last_reflection"] = on_disk
         write_json(HOME / "pending.json", self.pending)
         write_json(HOME / "meta.json", self.meta)
 
@@ -770,7 +776,8 @@ class Attention:
         return ""
 
     def reflection_due(self) -> bool:
-        last = self.meta.get("last_reflection")
+        # Read from disk: `reflected` updates it from another process (see save).
+        last = read_json(HOME / "meta.json", {}).get("last_reflection")
         return not last or now() - parse_iso(last) > timedelta(hours=self.args.reflect_hours)
 
     def flush(self, reason: str) -> None:

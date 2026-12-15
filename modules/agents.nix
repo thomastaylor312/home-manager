@@ -40,7 +40,7 @@ let
           hooks = [
             {
               type = "command";
-              command = "cat \"${oneScreen}/reminder.txt\"";
+              command = "\"${oneScreen}/reminder.sh\"";
               timeout = 5;
             }
           ];

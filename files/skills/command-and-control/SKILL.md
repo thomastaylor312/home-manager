@@ -34,6 +34,11 @@ Read the `rex` skill (or `rex skill show`) if you haven't yet this session.
    `chat_id`/`message_id`. Follow-ups and close requests depend on it.
 5. Start GitHub watching, as described in
    [github-attention.md § Setup](github-attention.md#setup).
+6. Turn off one-screen mode for this session. Its word budget and `More:` labels don't suit
+   Discord replies or digests, which follow the formats in this skill:
+   `mkdir -p ~/.local/state/one-screen/off && touch ~/.local/state/one-screen/off/$CLAUDE_CODE_SESSION_ID`.
+   The one-screen hooks stop from the next prompt. Rules they already put in context no longer
+   apply to this session.
 
 ## For each Discord message
 

@@ -10,7 +10,7 @@ The reader has ADHD. A long reply does not get read. It gets skimmed, the line t
 
 So every reply fits one screen, and the rest waits until it is asked for. Nothing is lost: what does not fit is named on a `More:` line, and the reader pulls it with one word.
 
-These rules apply to every reply in the session, whatever the topic.
+These rules apply to every reply in the session, whatever the topic. A session opts out by creating `~/.local/state/one-screen/off/<session id>`; the hooks then stay silent.
 
 ## The budget
 
