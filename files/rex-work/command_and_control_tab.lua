@@ -1,6 +1,6 @@
 -- Keeps a tab in the primary session with gh-monitor on the left and the
--- Discord command-and-control claude (the command-and-control script) in a
--- sidebar on the right, both in ~/Documents/code. The primary session is the
+-- command-and-control claude (the command-and-control script) in a sidebar
+-- on the right, both in ~/Documents/code. The primary session is the
 -- first one in the server's session list, as in system_tab.lua.
 --
 -- Event handlers only run in a script, not in init.lua, so work.lua starts

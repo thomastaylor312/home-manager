@@ -1,6 +1,6 @@
 # GitHub attention
 
-The controller also watches GitHub for Taylor and tells him on Discord about what needs him. It
+The controller also watches GitHub for Taylor and tells him about what needs him. It
 does this without reading every event. A script filters and batches events, and the controller
 only reads the batches. It learns what Taylor cares about from his feedback and his own GitHub
 activity.
@@ -28,8 +28,8 @@ Each event gets one tier:
 | --- | --- | --- |
 | self | Taylor did it | Logged to `$STATE/engagement.ndjson` as a sign of interest |
 | drop | Bots, pushes, label changes, CI starting, muted things | Counted only |
-| direct | Taylor authored it, is assigned or a requested reviewer, was @-mentioned, or is watching it | Flushed about 3 minutes after the first one, but no sooner than an hour after the last flush |
-| candidate | Other org activity | Flushed at 25 items, or after 2 hours with at least 5, but no sooner than an hour after the last flush |
+| direct | Taylor authored it, is assigned or a requested reviewer, was @-mentioned, or is watching it | Flushed about 3 minutes after the first one, but no sooner than two hours after the last flush |
+| candidate | Other org activity | Flushed at 25 items, or after 2 hours with at least 5, but no sooner than two hours after the last flush |
 
 A flush writes `$STATE/batches/<timestamp>.md`. Events are grouped per item, and bulk actions
 (one person closing a dozen issues) collapse to one line. The script then types one line into
@@ -69,8 +69,7 @@ Do this as part of the controller's setup:
 
 ## When a `[gh-attention]` line arrives
 
-It arrives as a user message in this pane, like a subagent notification. Don't react to it in
-Discord: it didn't come from Discord.
+It arrives as a user message in this pane, like a subagent notification.
 
 1. Read `prefs.md` if you haven't since it last changed, then read the batch file.
 2. Decide what Taylor should hear:
@@ -83,22 +82,21 @@ Discord: it didn't come from Discord.
    - **⚑arch? items:** check them as described in
      [Architecture check](#architecture-check) before you decide. A `⚑arch=<verdict>` tag means
      the PR was already checked; use the recorded verdict.
-3. If nothing is worth sending, send nothing. A quiet channel is how Taylor knows the filter
-   works.
-4. Otherwise send one Discord `reply` to the channel Taylor last used. Write it for a phone and
-   keep it under 1,800 characters:
+3. If nothing is worth telling him, reply with only one line saying so ("🐙 GitHub: nothing
+   for you in this batch"). A short reply is how Taylor knows the filter works.
+4. Otherwise reply with a digest. Keep it short enough to take in at a glance:
 
    ```text
    🐙 GitHub: 2 need you, 1 FYI
-   1. ❗ api#1412 (your PR): alice requested changes: "use the shared helper" <https://github.com/...>
-   2. 👀 web#380: review requested from you: "fix the login redirect" <https://github.com/...>
+   1. ❗ api#1412 (your PR): alice requested changes: "use the shared helper" https://github.com/...
+   2. 👀 web#380: review requested from you: "fix the login redirect" https://github.com/...
    FYI
-   3. api#1420: new priority/high issue about slow list pages for a customer <https://github.com/...>
+   3. api#1420: new priority/high issue about slow list pages for a customer https://github.com/...
    Tune with: gh more 3 · gh less 3 · gh mute <repo|person|topic> · gh watch <repo#N>
    ```
 
-   Put links in angle brackets so Discord doesn't unfurl them. Number the items so feedback can
-   refer to them, and keep a map of number → item key for the last few digests.
+   Number the items so feedback can refer to them, and keep a map of number → item key for the
+   last few digests.
 5. Record what you sent: `python3 $GA note surfaced "<digest number>: <item keys>"`.
 6. If the line says `reflection due`, run [Reflection](#reflection) after replying.
 
@@ -149,9 +147,8 @@ the one-sentence reason. Treat `no` as an ordinary candidate.
 
 ## Feedback from Taylor
 
-Discord messages that start with `gh`, or that reply to a digest, are feedback or instructions
-about this feature. Acknowledge them with a ✅ reaction; reply only when you need to ask
-something.
+Messages from Taylor that start with `gh`, or that respond to a digest, are feedback or
+instructions about this feature. Acknowledge them in one line, or ask if they're unclear.
 
 1. Record it verbatim with the items it refers to:
    `python3 $GA note feedback "<message> | <item keys and titles>"`.
@@ -179,7 +176,7 @@ logs don't fill the controller's context: use the `Agent` tool with `model: "son
 prompt.
 
 ```text
-You maintain the GitHub preference profile that a Discord relay uses to decide what to tell
+You maintain the GitHub preference profile that a relay uses to decide what to tell
 Taylor about. Files are in ~/.local/state/gh-attention. Read prefs.md, rules.json (its _doc
 key explains the fields), and the entries since <last_reflection or "the start"> in
 log.ndjson (what was surfaced, and Taylor's feedback), engagement.ndjson (what Taylor did on
@@ -207,7 +204,7 @@ Then:
    them?"), add one question, at most one a day.
 ```
 
-Relay the subagent's question, if there is one, to Discord. Don't send the rest of its summary
+Pass the subagent's question, if there is one, on to Taylor. Don't pass on the rest of its summary
 unless Taylor asks how the filter is learning.
 
 ## Bootstrap
@@ -236,14 +233,14 @@ Last reflection: <date>
 - <date> bootstrap: <one-line summary of the numbers this is based on>
 ```
 
-Tell Taylor in one Discord message that GitHub watching is on, and list the top three "Usually"
+Tell Taylor in one message that GitHub watching is on, and list the top three "Usually"
 entries so he can correct them.
 
 ## Cost
 
 Run `python3 $GA dry-run --hours 3` to see what a batch of the last few hours would look like
 without changing any state. A busy afternoon in both orgs comes to about 100 events in 90
-minutes, 20 to 25 candidate items, and about 10 KB (about 3k tokens) of batch. With a 2-hour
-flush that's about 6 to 8 batches on a workday and few on weekends. If batches cost too much,
-raise `--max-age`, or add `candidate_repos` to `rules.json` so only the repos Taylor works in
+minutes, 20 to 25 candidate items, and about 10 KB (about 3k tokens) of batch. With at least two
+hours between flushes that's at most 12 batches a day, usually fewer, and few on weekends. If
+batches cost too much, raise `--max-age`, or add `candidate_repos` to `rules.json` so only the repos Taylor works in
 produce candidates.
