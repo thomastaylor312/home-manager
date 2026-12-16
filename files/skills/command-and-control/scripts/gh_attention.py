@@ -244,6 +244,7 @@ class Attention:
     def __init__(self, args, dry_run=False):
         self.args = args
         self.dry_run = dry_run
+        self.hours = args.active_hours
         HOME.mkdir(parents=True, exist_ok=True)
         (HOME / "batches").mkdir(exist_ok=True)
         self.gh = GitHub()
@@ -656,7 +657,32 @@ class Attention:
             return "stale"
         return None
 
+    def active_since(self) -> datetime | None:
+        """Start of the active window we're in, in naive local time, or None
+        during quiet hours. Naive local time keeps 09:00 meaning 09:00 across
+        DST changes."""
+        start_t, end_t = self.hours
+        t = datetime.now()
+        start = t.replace(hour=start_t.hour, minute=start_t.minute, second=0, microsecond=0)
+        if start > t:
+            start -= timedelta(days=1)
+        end = start.replace(hour=end_t.hour, minute=end_t.minute)
+        if end <= start:
+            end += timedelta(days=1)
+        return start if t < end else None
+
     def due(self) -> str | None:
+        if self.hours:
+            start = self.active_since()
+            if start is None:
+                return None
+            # The first check of the day flushes everything that came in while
+            # we were quiet, without waiting for min_interval or the usual
+            # thresholds. "at" rather than "queued_at", so events backfilled
+            # after the machine slept through the night count too.
+            last = self.meta.get("last_flush")
+            if (not last or local_naive(last) < start) and any(local_naive(r["at"]) < start for r in self.pending):
+                return "quiet hours"
         # Every flush interrupts the controller and can turn into a message to the user, so
         # space them out. Direct items wait too: a couple of hours' delay is fine for the user,
         # a stream of pings is not.
@@ -810,7 +836,8 @@ class Attention:
                                                     "bytes": len(text)})
             self.dropped, self.events_since_flush = Counter(), 0
             self.save()
-        line = (f"[gh-attention] {n_direct} direct, {n_cand} candidate items"
+        what = "quiet-hours summary: " if reason == "quiet hours" else ""
+        line = (f"[gh-attention] {what}{n_direct} direct, {n_cand} candidate items"
                 f"{', reflection due' if self.reflection_due() else ''} - batch at {path}")
         notify(line)
 
@@ -823,10 +850,17 @@ class Attention:
         lock.write(str(os.getpid()))
         lock.flush()
         log(f"watching {', '.join(self.orgs)} as {self.me}; state in {HOME}")
+        if self.hours:
+            log(f"notifying only between {self.hours[0]:%H:%M} and {self.hours[1]:%H:%M}")
         for target in (self.org_loop, self.bus_loop):
             threading.Thread(target=target, daemon=True).start()
+        quiet = None
         while True:
             time.sleep(20)
+            now_quiet = bool(self.hours) and self.active_since() is None
+            if now_quiet != quiet:
+                quiet = now_quiet
+                log("quiet hours: collecting without notifying" if quiet else "active hours: notifying again")
             reason = self.due()
             if reason:
                 self.flush(reason)
@@ -843,6 +877,23 @@ def arch_verdicts() -> dict[str, str]:
                 key, _, rest = e["text"].partition(" ")
                 out[key] = rest
     return out
+
+
+def local_naive(s: str) -> datetime:
+    return parse_iso(s).astimezone().replace(tzinfo=None)
+
+
+def parse_active_hours(spec: str):
+    """"HH:MM-HH:MM" to a pair of times; "always" means no quiet hours."""
+    if spec.strip().lower() == "always":
+        return None
+    try:
+        start, end = (datetime.strptime(p.strip(), "%H:%M").time() for p in spec.split("-"))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected HH:MM-HH:MM or 'always', got {spec!r}")
+    if start == end:
+        raise argparse.ArgumentTypeError("active hours can't start and end at the same time")
+    return start, end
 
 
 def same(a, b) -> bool:
@@ -981,6 +1032,9 @@ def main() -> None:
         p.add_argument("--max-age", type=float, default=120, help="minutes before pending candidates are flushed")
         p.add_argument("--min-items", type=int, default=5, help="candidate items needed for an age flush (4x max-age flushes any)")
         p.add_argument("--reflect-hours", type=float, default=24, help="hours between reflection passes")
+        p.add_argument("--active-hours", type=parse_active_hours, default="09:00-18:00",
+                       help="local HH:MM-HH:MM to notify in, or 'always'; outside it, events are collected and "
+                            "flushed together when it next starts")
         p.add_argument("--conflict-days", type=float, default=3, help="days before a standing conflict is reported again")
 
     p = sub.add_parser("run", help="watch and batch until stopped")

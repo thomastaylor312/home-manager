@@ -31,6 +31,12 @@ Each event gets one tier:
 | direct | Taylor authored it, is assigned or a requested reviewer, was @-mentioned, or is watching it | Flushed about 3 minutes after the first one, but no sooner than two hours after the last flush |
 | candidate | Other org activity | Flushed at 25 items, or after 2 hours with at least 5, but no sooner than two hours after the last flush |
 
+Outside active hours (09:00 to 18:00 local by default, `--active-hours`) the script keeps
+collecting but doesn't flush. Its first check after the active hours start, or after the machine
+wakes up inside them, flushes everything that arrived while it was quiet in one batch. That batch
+doesn't wait for the usual gap or thresholds. The quiet-hours logic lives in the script, so the
+controller needs no timers or wakeups of its own.
+
 A flush writes `$STATE/batches/<timestamp>.md`. Events are grouped per item, and bulk actions
 (one person closing a dozen issues) collapse to one line. The script then types one line into
 the controller's pane:
@@ -100,6 +106,13 @@ It arrives as a user message in this pane, like a subagent notification.
 5. Record what you sent: `python3 $GA note surfaced "<digest number>: <item keys>"`.
 6. If the line says `reflection due`, run [Reflection](#reflection) after replying.
 
+A line that starts `[gh-attention] quiet-hours summary:` carries everything since the end of
+the last active hours. It is often larger than a normal batch. Triage it the same way, with
+two changes: head the digest `🌅 GitHub while you were out` instead of `🐙 GitHub`, and fold
+items that were resolved overnight (opened then merged, a CI failure followed by a pass) into
+one line each. Send the one-line "nothing" reply for it too, so Taylor knows the morning
+check ran.
+
 ## Architecture check
 
 The script flags a PR or issue with `⚑arch?` when its title looks architectural (`arch_title_regex`),
@@ -165,9 +178,9 @@ instructions about this feature. Acknowledge them in one line, or ask if they're
    The script reloads `rules.json` on the next event, so you don't need to restart it. Keep
    the file valid JSON.
 4. Instructions such as "send less", "only direct stuff this weekend" or "batch every 4 hours"
-   are about the script's flags (`--min-interval`, `--max-age`, `--max-items`, `--min-items`). Restart it in its
-   pane with the new flags: Ctrl-C, then send the new command line. Note the change in
-   `prefs.md`.
+   are about the script's flags (`--min-interval`, `--max-age`, `--max-items`, `--min-items`,
+   and `--active-hours` such as `08:00-17:00` or `always`). Restart it in its pane with the
+   new flags: Ctrl-C, then send the new command line. Note the change in `prefs.md`.
 
 ## Reflection
 
