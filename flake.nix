@@ -25,7 +25,7 @@
       flake = false;
     };
     age-plugin-1pass = {
-      url = "github:thomastaylor312/age-plugin-1pass/v0.1.1";
+      url = "github:thomastaylor312/age-plugin-1pass/v0.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     skylark = {
@@ -33,7 +33,7 @@
       flake = false;
     };
     playwright-cli-src = {
-      url = "github:microsoft/playwright-cli/v0.1.8";
+      url = "github:microsoft/playwright-cli/v0.1.27";
       flake = false;
     };
     omp = {
@@ -49,11 +49,11 @@
     # stray `._*` files inside the signed app bundle, and macOS then refuses to launch it as
     # damaged. pkgs/terminal-browser.nix unpacks them without those.
     terminal-browser-darwin-arm64 = {
-      url = "file+https://terminal-browser.sh/install/dl/stable/v0.16.3/terminal-browser-darwin-arm64.tar.gz";
+      url = "file+https://terminal-browser.sh/install/dl/stable/v0.19.0/terminal-browser-darwin-arm64.tar.gz";
       flake = false;
     };
     terminal-browser-linux-x64 = {
-      url = "file+https://terminal-browser.sh/install/dl/stable/v0.16.3/terminal-browser-linux-x64.tar.gz";
+      url = "file+https://terminal-browser.sh/install/dl/stable/v0.19.0/terminal-browser-linux-x64.tar.gz";
       flake = false;
     };
   };

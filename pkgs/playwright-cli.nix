@@ -12,7 +12,7 @@ buildNpmPackage {
   inherit src;
 
   # Has to be refreshed whenever `src` moves to a new tag.
-  npmDepsHash = "sha256-DK+nTRdVKznerAMK7McCCgr2OK4GXymbmgyR9qU/aH4=";
+  npmDepsHash = "sha256-534jscCnU71BM4rsi2A2rfrL10HJPu8Chf6QjgxFjpU=";
 
   dontNpmBuild = true;
 
