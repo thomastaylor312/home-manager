@@ -11,11 +11,9 @@ rex.set("resume.trust.gh_monitor", {
 })
 
 -- Resume the wrapper script, not the claude it runs. A restart then starts a
--- fresh command-and-control conversation instead of resuming the old one, and
--- the wrapper accepts the development-channels warning again. claude's own
--- report stays untrusted, because the built-in claude rule doesn't list the
--- channel flags, so Rex picks the wrapper, which it detects running as the
--- pane's foreground process.
+-- fresh command-and-control conversation instead of resuming the old one. Rex
+-- detects the wrapper running as the pane's foreground process, and prefers its
+-- record to the one claude reports because the wrapper is claude's parent.
 rex.set("resume.trust.command_and_control", { command = { "command-and-control" }, detect = true })
 
 if run_beside ~= nil then

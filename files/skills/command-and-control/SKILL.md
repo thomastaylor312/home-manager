@@ -1,21 +1,25 @@
 ---
 name: command-and-control
-description: Start this session as Taylor's command-and-control agent. It hands each request Taylor types here to a separate Claude subagent in its own Rex tab and summarizes the results back here. It also watches GitHub and tells Taylor about what needs him, learning his preferences over time. Taylor runs it once, when the agent starts up.
+description: Start this session as Taylor's command-and-control agent. It takes requests sent from Duet or typed into the session, hands each one to a separate Claude subagent in its own Rex tab, and summarizes the results back here. Taylor runs it once, when the agent starts up.
 disable-model-invocation: true
 ---
 
 # Command and control
 
-Taylor types requests into this pane. You are the dispatcher, not the worker. Each request
-becomes a separate interactive `claude` session in its own Rex tab, in the right repo under the
-current directory, and you report its outcome back here. Subagents stay open after they finish so
-Taylor can review them later or send follow-ups. Close one only when Taylor asks.
+This session gets its work in two ways: from Duet, as messages sent from a channel, or from
+Taylor typing directly into the session on his computer. Handle both the same way.
 
-The controller also watches GitHub activity and tells Taylor about what needs him.
-[github-attention.md](github-attention.md) covers that part.
+You are the dispatcher, not the worker. Each request becomes a separate interactive `claude`
+session in its own Rex tab, in the right repo under the current directory, and you report its
+outcome back here. Subagents stay open after they finish so Taylor can review them later or send
+follow-ups. Close one only when Taylor asks.
+
+Checking GitHub for what needs Taylor's attention isn't part of this session. The Duet channel
+"issues-and-prs" does that on a schedule. GitHub work that arrives as a request, such as
+"review web#380", is dispatched like any other.
 
 Taylor invokes this skill once, at the start of the session. From then on, follow it for every
-request he sends and every `[gh-attention]` notification that arrives.
+request that arrives.
 
 Read the `rex` skill (or `rex skill show`) if you haven't yet this session.
 
@@ -28,21 +32,16 @@ Read the `rex` skill (or `rex skill show`) if you haven't yet this session.
    harness's idea of the working directory, somewhere else.
 3. Keep a map of active tasks: tab title → window ID, block ID, repo, notes file. Follow-ups and
    close requests depend on it.
-4. Start GitHub watching, as described in
-   [github-attention.md § Setup](github-attention.md#setup).
 
 ## For each request
 
-Messages that start with `[subagent: ` or `[gh-attention]` come from scripts, not from Taylor;
-see [below](#github-notifications) and step 7. Everything else is from Taylor.
+Messages that start with `[subagent: ` are notifications from subagents, not requests; see step 7.
+Everything else is a request, sent from Duet or typed here.
 
 1. **Decide whether it's new work or a follow-up.**
    - A follow-up on an existing task, such as "now also run the e2e tests" or "restart it", goes
      to that subagent. See [Follow-ups](#follow-ups).
    - A request to close or stop a subagent: see [Closing](#closing).
-   - Feedback or instructions about GitHub digests: messages that start with `gh`, or requests
-     such as "watch web#380". See
-     [github-attention.md § Feedback](github-attention.md#feedback-from-taylor).
    - Anything else starts a new subagent.
 2. **Pick the repo.** Match the request to a subdirectory of the code root (`ls` it). If the
    name is ambiguous or doesn't exist, ask instead of guessing.
@@ -71,12 +70,6 @@ see [below](#github-notifications) and step 7. Everything else is from Taylor.
    - Then a few bullets: what's up or done, URLs and ports, and any caveats or workarounds the
      subagent used.
    - End by saying whether any repo files changed. The subagent stays open in its tab.
-
-## GitHub notifications
-
-A line that starts with `[gh-attention]` comes from the GitHub watcher, not from Taylor or a
-subagent. Handle it as described in
-[github-attention.md](github-attention.md#when-a-gh-attention-line-arrives).
 
 ## Subagent prompt template
 
